@@ -18,7 +18,7 @@ import RefreshIcon from '@mui/icons-material/Refresh';
 import ImageIcon from '@mui/icons-material/Image';
 import type { SxProps, Theme } from '@mui/material/styles';
 import { useLingui } from '@lingui/react/macro';
-import { usePrevious } from '@mantine/hooks';
+import { useMergedRef, usePrevious } from '@mantine/hooks';
 import type { ImageRequest } from '@/lib/requests/RequestManager.ts';
 import { requestManager } from '@/lib/requests/RequestManager.ts';
 import type { Priority } from '@/lib/Queue.ts';
@@ -73,6 +73,8 @@ export const SpinnerImage = ({ ref, ...props }: SpinnerImageProps) => {
     const { t } = useLingui();
 
     const loadingIndicatorRef = useRef<HTMLDivElement | null>(null);
+    const imgRef = useRef<HTMLImageElement | HTMLDivElement | null>(null);
+    const mergedRef = useMergedRef(ref, imgRef);
 
     const showMissingImageIcon = !src.length;
 
@@ -170,6 +172,22 @@ export const SpinnerImage = ({ ref, ...props }: SpinnerImageProps) => {
         };
     }, [src, imgLoadRetryKey, retryKeyPrefix, showMissingImageIcon, shouldLoad]);
 
+    // WebKit keeps the (decoded) data of an image alive until its removed img element got garbage collected, which can
+    // take a long time (e.g. while flipping through hundreds of reader pages) - clearing the source of the removed
+    // element releases it right away
+    // the img gets replaced on src/retry changes (key) and removed on unmount, a still connected element is left untouched
+    useEffect(() => {
+        const img = imgRef.current;
+
+        return () => {
+            if (img instanceof HTMLImageElement && !img.isConnected) {
+                // not "removeAttribute": in chromium, this registers a viewport listener on the document that keeps
+                // the detached element alive forever
+                img.src = '';
+            }
+        };
+    }, [src, imgLoadRetryKey, retryKeyPrefix, imageSourceUrl]);
+
     return (
         <>
             {showMissingImageIcon ? (
@@ -200,7 +218,7 @@ export const SpinnerImage = ({ ref, ...props }: SpinnerImageProps) => {
                             }),
                         }),
                     ]}
-                    ref={ref}
+                    ref={mergedRef}
                     crossOrigin={disableCors ? undefined : 'anonymous'}
                     src={imageSourceUrl}
                     alt={alt}

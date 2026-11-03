@@ -7,6 +7,7 @@
  */
 
 import Box from '@mui/material/Box';
+import { useTheme } from '@mui/material/styles';
 import type { ReactNode } from 'react';
 import { CustomTooltip } from '@/base/components/CustomTooltip.tsx';
 import type { CurrentPageSlotProps } from '@/features/reader/overlay/progress-bar/ReaderProgressBar.types.ts';
@@ -25,8 +26,12 @@ export const ReaderProgressBarCurrentPageSlot = ({
     children,
     progressBarPosition,
 }: CurrentPageSlotProps & { children?: ReactNode }) => {
+    const { direction } = useTheme();
     const coercedTotalPages = coerceIn(pagesLength - 1, 1);
     const coercedCurrentPagesIndex = coerceIn(currentPagesIndex - 1, 0, coercedTotalPages);
+    const { isHorizontal, isVertical } = getProgressBarPositionInfo(progressBarPosition);
+    const position = `${(coercedCurrentPagesIndex / coercedTotalPages) * 100}%`;
+    const size = `calc(100% / ${coercedTotalPages})`;
 
     return (
         <CustomTooltip
@@ -43,19 +48,22 @@ export const ReaderProgressBarCurrentPageSlot = ({
                     {
                         position: 'absolute',
                         cursor: isDragging ? 'grabbing' : 'grab',
-                        ...applyStyles(getProgressBarPositionInfo(progressBarPosition).isHorizontal, {
-                            left: `${(coercedCurrentPagesIndex / coercedTotalPages) * 100}%`,
-                            width: `calc(100% / ${coercedTotalPages})`,
+                        ...applyStyles(isHorizontal, {
                             height: '100%',
                         }),
-                        ...applyStyles(getProgressBarPositionInfo(progressBarPosition).isVertical, {
-                            top: `${(coercedCurrentPagesIndex / coercedTotalPages) * 100}%`,
+                        ...applyStyles(isVertical, {
                             width: '100%',
-                            height: `calc(100% / ${coercedTotalPages})`,
                         }),
                     },
                     boxProps?.sx,
                 )}
+                // page dependent geometry as inline style to not create a new css rule for every page (see ProgressBarHighlightReadPages)
+                // inline styles are not flipped by the rtl stylis plugin, thus, the horizontal side has to be selected manually
+                style={{
+                    ...(isHorizontal && { [direction === 'rtl' ? 'right' : 'left']: position, width: size }),
+                    ...(isVertical && { top: position, height: size }),
+                    ...boxProps?.style,
+                }}
             >
                 {children}
             </Box>

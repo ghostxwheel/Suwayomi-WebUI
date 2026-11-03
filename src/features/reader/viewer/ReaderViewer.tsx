@@ -149,14 +149,40 @@ const BaseReaderViewer = ({
         () => chapters.findIndex((chapter) => chapter.id === initialChapter?.id),
         [chapters, initialChapter?.id],
     );
-    const chaptersToRender = useMemo(
-        () =>
-            chapters.slice(
-                Math.max(0, initialChapterIndex - visibleChapters.trailing),
-                Math.min(chapters.length, initialChapterIndex + visibleChapters.leading + 1),
-            ),
-        [chapters, initialChapterIndex, visibleChapters.trailing, visibleChapters.leading],
-    );
+    const chaptersToRender = useMemo(() => {
+        const visibleChaptersToRender = chapters.slice(
+            Math.max(0, initialChapterIndex - visibleChapters.trailing),
+            Math.min(chapters.length, initialChapterIndex + visibleChapters.leading + 1),
+        );
+
+        if (isContinuousReadingModeActive) {
+            return visibleChaptersToRender;
+        }
+
+        // the visible chapters only ever grow while reading (the next chapter gets preloaded near the end of the current
+        // one and opening it then keeps the rendered chapters), non-continuous pagers only render the current, previous
+        // and next chapter (see ReaderChapterViewer) - keeping the viewers of all other read chapters mounted
+        // accumulates one viewer (+ its pages state) per read chapter which all get re-rendered on every page change
+        const currentChapterIndexInVisibleChapters = visibleChaptersToRender.findIndex(
+            (chapter) => chapter.id === currentChapter?.id,
+        );
+        if (currentChapterIndexInVisibleChapters === -1) {
+            return visibleChaptersToRender;
+        }
+
+        // chapters are sorted by latest to oldest
+        return visibleChaptersToRender.slice(
+            Math.max(0, currentChapterIndexInVisibleChapters - 1),
+            currentChapterIndexInVisibleChapters + 2,
+        );
+    }, [
+        chapters,
+        initialChapterIndex,
+        visibleChapters.trailing,
+        visibleChapters.leading,
+        isContinuousReadingModeActive,
+        currentChapter?.id,
+    ]);
     const currentChapterIndex = useMemo(
         () => chaptersToRender.findIndex((chapter) => chapter.id === currentChapter?.id),
         [currentChapter, chaptersToRender],

@@ -1021,12 +1021,26 @@ export class RequestManager {
         imgRequest.promise.catch(() => {});
 
         const img = new Image();
+        let isLoaded = false;
         const abortRequest = (reason?: any) => {
             img.src = '';
             img.onload = null;
             img.onerror = null;
             img.onabort = null;
             imgRequest.reject(reason);
+        };
+        // the loader image is an additional client of the loaded image resource that only gets released once it got
+        // garbage collected, which (especially in WebKit) can take a long time and keeps the image data alive
+        const release = () => {
+            if (!isLoaded) {
+                return;
+            }
+
+            img.onload = null;
+            img.onerror = null;
+            img.onabort = null;
+            // not "removeAttribute" (see SpinnerImage)
+            img.src = '';
         };
 
         const {
@@ -1045,6 +1059,7 @@ export class RequestManager {
                 img.src = url;
 
                 img.onload = async () => {
+                    isLoaded = true;
                     try {
                         await this.optionallyDecodeImage(url, shouldDecode);
                         imgRequest.resolve(url);
@@ -1066,7 +1081,7 @@ export class RequestManager {
             response,
             abortRequest: (reason?: any) =>
                 this.abortImageRequest(key, this.getSourceIdFromUrl(url), () => abortRequest(reason)),
-            cleanup: () => {},
+            cleanup: release,
             fromCache: !!fromCache,
         };
     }

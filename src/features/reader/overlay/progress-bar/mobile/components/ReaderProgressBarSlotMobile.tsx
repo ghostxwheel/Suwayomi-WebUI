@@ -7,6 +7,7 @@
  */
 
 import Box from '@mui/material/Box';
+import { useTheme } from '@mui/material/styles';
 import type { ComponentProps } from 'react';
 import { memo } from 'react';
 import { ProgressBarPosition } from '@/features/reader/Reader.types.ts';
@@ -36,19 +37,24 @@ const ProgressBarPagePoint = memo(
         isVertical: boolean;
         isHorizontal: boolean;
     }) => {
+        const { direction } = useTheme();
         const position = `${(pagesIndex / (totalPages - 1)) * 100}%`;
 
         return (
             <Box
+                // the page dependent position is an inline style to not create a new css rule for every page
+                // inline styles are not flipped by the rtl stylis plugin, thus, the horizontal side has to be selected manually
+                style={{
+                    ...(isVertical && { top: position }),
+                    ...(isHorizontal && { [direction === 'rtl' ? 'right' : 'left']: position }),
+                }}
                 sx={{
                     position: 'absolute',
                     ...applyStyles(isVertical, {
-                        top: position,
                         left: '50%',
                     }),
                     ...applyStyles(isHorizontal, {
                         top: '50%',
-                        left: position,
                     }),
                     transform: 'translate(-50%, -50%)',
                     width: POINT_SIZE,

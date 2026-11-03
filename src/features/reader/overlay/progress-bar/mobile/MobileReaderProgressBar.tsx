@@ -84,6 +84,7 @@ const BaseMobileReaderProgressBar = ({
     const { isLeft, isRight, isVertical, isHorizontal } = getProgressBarPositionInfo(finalProgressBarPosition);
     const finalReaderDirection = isHorizontal ? readerDirection : 'ltr';
     const currentPagesIndex = useMemo(() => getPage(currentPageIndex, pages).pagesIndex, [currentPageIndex, pages]);
+    const readPagesSize = `${(Math.max(0, currentPagesIndex) / (pages.length - 1)) * 100}%`;
 
     const progressBarSlotProps: ComponentProps<typeof ReaderProgressBar>['slotProps'] = useMemo(
         () => ({
@@ -315,14 +316,17 @@ const BaseMobileReaderProgressBar = ({
                                     backgroundColor: 'primary.main',
                                     ...applyStyles(isVertical, {
                                         width: '20px',
-                                        height: `${(Math.max(0, getPage(currentPageIndex, pages).pagesIndex) / (pages.length - 1)) * 100}%`,
                                         borderRadius: '400px 400px 0 0',
                                     }),
                                     ...applyStyles(isHorizontal, {
-                                        width: `${(Math.max(0, getPage(currentPageIndex, pages).pagesIndex) / (pages.length - 1)) * 100}%`,
                                         height: '20px',
                                         borderRadius: '400px 0 0 400px',
                                     }),
+                                },
+                                // inline style, see ProgressBarHighlightReadPages
+                                style: {
+                                    ...(isVertical && { height: readPagesSize }),
+                                    ...(isHorizontal && { width: readPagesSize }),
                                 },
                             },
                         }}

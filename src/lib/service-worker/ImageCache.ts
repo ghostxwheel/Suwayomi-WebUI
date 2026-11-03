@@ -43,9 +43,11 @@ export class ImageCache {
     static async has(url: string, key: ImageCacheKey = this.getKeyFor(url)): Promise<boolean> {
         try {
             const cache = await caches.open(key);
-            const response = await cache.match(url, { ignoreVary: true });
+            // "keys" only retrieves the requests, "match" would read the whole cached image into memory just to check
+            // its existence (this is done for every requested image)
+            const requests = await cache.keys(url, { ignoreVary: true });
 
-            return response !== undefined;
+            return requests.length > 0;
         } catch (error) {
             return false;
         }
