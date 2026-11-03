@@ -7,6 +7,7 @@
  */
 
 import path from 'path';
+import { execSync } from 'child_process';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react-swc';
 import legacy from '@vitejs/plugin-legacy';
@@ -76,8 +77,31 @@ const adjustLegacyHtmlForSafari12 = (): Plugin => ({
     },
 });
 
+const git = (args: string): string | undefined => {
+    try {
+        return execSync(`git ${args}`, {
+            cwd: import.meta.dirname,
+            encoding: 'utf8',
+            stdio: ['ignore', 'pipe', 'ignore'],
+        }).trim();
+    } catch {
+        return undefined;
+    }
+};
+
+// identifies the exact build in the debug information, the "revision" (WebUI version) is not unique for local builds
+// "describe" names the base tag + commits on top of it + commit hash (+ "-dirty" for uncommitted changes)
+const getBuildInfo = () => ({
+    version: git('describe --tags --always --dirty'),
+    commitSubject: git('log -1 --format=%s'),
+    builtAt: new Date().toISOString(),
+});
+
 export default defineConfig(({ command }) => ({
     base: command === 'serve' ? process.env.VITE_SUBPATH || './' : './',
+    define: {
+        __WEBUI_BUILD_INFO__: JSON.stringify(getBuildInfo()),
+    },
     build: {
         outDir: 'build',
         // NOTE: don't try to merge the many tiny shared chunks via rolldown's "codeSplitting.groups": both a broad

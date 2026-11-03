@@ -25,3 +25,10 @@ interface ImportMetaEnv {
 interface ImportMeta {
     readonly env: ImportMetaEnv;
 }
+
+// set via "define" in vite.config.ts
+declare const __WEBUI_BUILD_INFO__: {
+    version?: string;
+    commitSubject?: string;
+    builtAt: string;
+};

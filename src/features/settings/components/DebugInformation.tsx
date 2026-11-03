@@ -316,6 +316,12 @@ export const DebugInformation = () => {
                     'Update timestamp': aboutWebUI?.updateTimestamp
                         ? dayjs(Number(aboutWebUI.updateTimestamp)).toISOString()
                         : '-',
+                    // of the bundle actually running in this browser, the values above come from the server
+                    Build: {
+                        Commit: __WEBUI_BUILD_INFO__.version ?? 'unknown',
+                        'Commit subject': __WEBUI_BUILD_INFO__.commitSubject ?? '-',
+                        'Build time': __WEBUI_BUILD_INFO__.builtAt,
+                    },
                 },
                 Server: {
                     Version: aboutServer?.version,
