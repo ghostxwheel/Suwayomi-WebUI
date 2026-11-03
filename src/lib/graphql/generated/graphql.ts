@@ -457,6 +457,8 @@ export type ChapterListFieldsFragment = {
     fetchedAt: string;
     uploadDate: string;
     lastReadAt: string;
+    lastPageRead: number;
+    pageCount: number;
     id: number;
     name: string;
     mangaId: number;
@@ -474,6 +476,8 @@ export type ChapterUpdateListFieldsFragment = {
     fetchedAt: string;
     uploadDate: string;
     lastReadAt: string;
+    lastPageRead: number;
+    pageCount: number;
     id: number;
     name: string;
     mangaId: number;
@@ -506,6 +510,8 @@ export type ChapterHistoryListFieldsFragment = {
     fetchedAt: string;
     uploadDate: string;
     lastReadAt: string;
+    lastPageRead: number;
+    pageCount: number;
     id: number;
     name: string;
     mangaId: number;
@@ -772,6 +778,8 @@ export type GetChaptersMangaQuery = {
             fetchedAt: string;
             uploadDate: string;
             lastReadAt: string;
+            lastPageRead: number;
+            pageCount: number;
             id: number;
             name: string;
             mangaId: number;
@@ -815,6 +823,8 @@ export type GetChaptersUpdatesQuery = {
             fetchedAt: string;
             uploadDate: string;
             lastReadAt: string;
+            lastPageRead: number;
+            pageCount: number;
             id: number;
             name: string;
             mangaId: number;
@@ -872,6 +882,8 @@ export type GetChaptersHistoryQuery = {
             fetchedAt: string;
             uploadDate: string;
             lastReadAt: string;
+            lastPageRead: number;
+            pageCount: number;
             id: number;
             name: string;
             mangaId: number;
@@ -2292,6 +2304,8 @@ export type RefreshMangaMutation = {
             fetchedAt: string;
             uploadDate: string;
             lastReadAt: string;
+            lastPageRead: number;
+            pageCount: number;
             id: number;
             name: string;
             mangaId: number;
@@ -3176,7 +3190,9 @@ export type ServerSettingsFragment = {
     databaseUrl: string;
     databaseUsername: string;
     databasePassword: string;
+    databaseSchema: string;
     useHikariConnectionPool: boolean;
+    hikariMaxPoolSize: number;
     kcefEnabled: boolean;
     syncDataCategories: boolean;
     syncDataChapters: boolean;
@@ -3289,7 +3305,9 @@ export type ResetServerSettingsMutation = {
             databaseUrl: string;
             databaseUsername: string;
             databasePassword: string;
+            databaseSchema: string;
             useHikariConnectionPool: boolean;
+            hikariMaxPoolSize: number;
             kcefEnabled: boolean;
             syncDataCategories: boolean;
             syncDataChapters: boolean;
@@ -3412,7 +3430,9 @@ export type UpdateServerSettingsMutation = {
             databaseUrl: string;
             databaseUsername: string;
             databasePassword: string;
+            databaseSchema: string;
             useHikariConnectionPool: boolean;
+            hikariMaxPoolSize: number;
             kcefEnabled: boolean;
             syncDataCategories: boolean;
             syncDataChapters: boolean;
@@ -3531,7 +3551,9 @@ export type GetServerSettingsQuery = {
         databaseUrl: string;
         databaseUsername: string;
         databasePassword: string;
+        databaseSchema: string;
         useHikariConnectionPool: boolean;
+        hikariMaxPoolSize: number;
         kcefEnabled: boolean;
         syncDataCategories: boolean;
         syncDataChapters: boolean;

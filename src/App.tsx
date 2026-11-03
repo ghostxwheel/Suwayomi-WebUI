@@ -30,7 +30,7 @@ import { AuthManager } from '@/features/authentication/AuthManager.ts';
 import { ImageProcessingType } from '@/features/settings/Settings.types.ts';
 import { MigrationFABIndicator } from '@/features/migration/components/MigrationFABIndicator.tsx';
 import { SplashScreen } from '@/features/authentication/components/SplashScreen.tsx';
-import { OffsetContainer } from '@/base/OffsetComponent.tsx';
+import { OffsetContainer } from '@/base/components/OffsetComponent.tsx';
 import { AppInitializer } from '@/base/AppInitializer.ts';
 import { VIEWPORT_HEIGHT } from '@/base/utils/Viewport.ts';
 
@@ -43,7 +43,10 @@ const { MigrationManualSearch } = loadable(
     () => import('@/features/migration/screens/MigrationManualSearch.tsx'),
     lazyLoadFallback,
 );
-const { Settings } = loadable(() => import('@/features/settings/screens/Settings.tsx'), lazyLoadFallback);
+const { Settings, SettingsIndex } = loadable(
+    () => import('@/features/settings/screens/Settings.tsx'),
+    lazyLoadFallback,
+);
 const { About } = loadable(() => import('@/features/settings/screens/About.tsx'), lazyLoadFallback);
 const { Backup } = loadable(() => import('@/features/backup/screens/Backup.tsx'), lazyLoadFallback);
 const { CategorySettings } = loadable(
@@ -213,8 +216,8 @@ const MainApp = () => {
                         />
                         {isMobileWidth && <Route path={AppRoutes.more.match} element={<More />} />}
                         <Route path={AppRoutes.about.match} element={<About />} />
-                        <Route path={AppRoutes.settings.match}>
-                            <Route index element={<Settings />} />
+                        <Route path={AppRoutes.settings.match} element={<Settings />}>
+                            <Route index element={<SettingsIndex />} />
                             <Route path={AppRoutes.settings.children.categories.match} element={<CategorySettings />} />
                             <Route path={AppRoutes.settings.children.reader.match} element={<GlobalReaderSettings />} />
                             <Route path={AppRoutes.settings.children.library.match}>

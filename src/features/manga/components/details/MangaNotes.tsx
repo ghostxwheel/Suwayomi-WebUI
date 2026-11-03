@@ -16,13 +16,13 @@ import Divider from '@mui/material/Divider';
 import Stack from '@mui/material/Stack';
 import { useLingui } from '@lingui/react/macro';
 import { loadable } from 'react-lazily/loadable';
-import { makeToast } from '@/base/utils/Toast.ts';
 import type { MangaIdInfo, MangaMetaInfo } from '@/features/manga/Manga.types.ts';
 import { updateMangaMetadata, useGetMangaMetadata } from '@/features/manga/services/MangaMetadata.ts';
 import { getErrorMessage } from '@/lib/HelperFunctions.ts';
 import { MarkdownViewer } from '@/lib/mui-tiptap/MarkdownViewer.tsx';
 import Typography from '@mui/material/Typography';
 import { lazyLoadFallback } from '@/base/utils/LazyLoad.tsx';
+import { Notifications } from '@/base/notification/Notifications.ts';
 
 // tiptap/prosemirror are only needed for editing - loading them with the manga page made up most of its chunk
 const { MangaNotesEditor } = loadable(
@@ -51,10 +51,10 @@ export const MangaNotesButton = ({ manga, notes }: { manga: MangaIdInfo & MangaM
 
         void updateMangaMetadata(manga, 'notes', nextNotes)
             .then(() => {
-                makeToast(t`Notes saved`, 'success');
+                Notifications.success(t`Notes saved`);
                 setIsOpen(false);
             })
-            .catch((error) => makeToast(t`Could not save notes`, 'error', getErrorMessage(error)));
+            .catch((error) => Notifications.error(t`Could not save notes`, getErrorMessage(error)));
     };
 
     return (

@@ -13,6 +13,8 @@ import { AuthManager } from '@/features/authentication/AuthManager.ts';
 import { assertIsDefined } from '@/base/Asserts.ts';
 import { MigrationManager } from '@/features/migration/MigrationManager.ts';
 import { defaultPromiseErrorHandler } from '@/lib/DefaultPromiseErrorHandler.ts';
+import { LibraryUpdateNotifier } from '@/features/updates/LibraryUpdateNotifier.ts';
+import { BasicAuthDeprecationReminder } from '@/base/notification/BasicAuthDeprecationReminder.ts';
 
 type ActionConfig = [Key: string, Setup: () => Promise<unknown> | unknown][];
 type InFlightAction = [Key: string, InFlightSetup: Promise<unknown> | unknown];
@@ -26,16 +28,16 @@ export class AppInitializer {
         AppInitializer.stop();
         await AppInitializer.authenticate();
 
-        void AppInitializer.fetchBackgroundData();
-
         await AppInitializer.fetchRequiredData();
-        await AppInitializer.startPostDataFetchLogic();
+
+        void AppInitializer.startNonRequired();
     }
 
     static stop(): void {
         AppInitializer.actions.forEach((promise) => promise.reject('stopped'));
         AppInitializer.actions = [];
         AppInitializer.subscriptions.forEach((subscription) => subscription.unsubscribe());
+        LibraryUpdateNotifier.stop();
     }
 
     private static async authenticate(): Promise<void> {
@@ -63,12 +65,10 @@ export class AppInitializer {
         await AppInitializer.executeActions([
             ['globalMeta', () => requestManager.getGlobalMeta().response],
             ['serverSettings', () => requestManager.getServerSettings().response],
-            // Load the full download status once on startup to fill the cache
-            ['downloadStatus', () => requestManager.getDownloadStatus().response],
         ]);
     }
 
-    private static async startPostDataFetchLogic(): Promise<void> {
+    private static async startNonRequired(): Promise<void> {
         await AppInitializer.executeActions([
             [
                 'resumeMigration',
@@ -85,11 +85,9 @@ export class AppInitializer {
                     }
                 },
             ],
-        ]);
-    }
-
-    private static async fetchBackgroundData(): Promise<void> {
-        await AppInitializer.executeActions([
+            ['libraryUpdateNotifier', () => LibraryUpdateNotifier.start()],
+            // Load the full download status once on startup to fill the cache
+            ['downloadStatus', () => requestManager.getDownloadStatus().response],
             // Refresh the extension list on startup to show up-to-date number of available extension updates in the navigation bar
             // without having to open the extensions page.
             ['fetchExtensionList', () => requestManager.refreshInstalledExtensions()],
@@ -102,6 +100,7 @@ export class AppInitializer {
             ['downloadSubscription', () => this.subscriptions.push(requestManager.downloadSubscription().subscribe())],
             ['updaterSubscription', () => this.subscriptions.push(requestManager.updaterSubscription().subscribe())],
             ['syncSubscription', () => this.subscriptions.push(requestManager.syncSubscription().subscribe())],
+            ['basicAuthDeprecationReminder', () => BasicAuthDeprecationReminder.start()],
         ]);
     }
 
@@ -138,7 +137,7 @@ export class AppInitializer {
             return;
         }
 
-        const inFlightActions = actions.map(([key, fn]) => [key, fn()] satisfies InFlightAction);
+        const inFlightActions = actions.map(([key, fn]) => [key, Promise.resolve().then(fn)] satisfies InFlightAction);
 
         const actionWithSuccessState = await Promise.all(
             inFlightActions.map(async ([key, inFlightAction]) => {
