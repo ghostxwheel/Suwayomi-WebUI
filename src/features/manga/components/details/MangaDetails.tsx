@@ -66,7 +66,7 @@ const DetailsWrapper = styled('div')(({ theme }) => ({
     padding: theme.spacing(1),
     [theme.breakpoints.up('md')]: {
         flexBasis: '40%',
-        height: 'calc(100vh - 64px)',
+        height: 'calc(100dvh - 64px)',
         overflowY: 'auto',
     },
 }));
@@ -97,8 +97,8 @@ const TopContentWrapper = ({
                 }}
             >
                 <SpinnerImage
-                    spinnerStyle={{ display: 'none' }}
-                    imgStyle={{
+                    spinnerSx={{ display: 'none' }}
+                    imgSx={{
                         position: 'absolute',
                         top: 0,
                         left: 0,
@@ -122,7 +122,7 @@ const TopContentWrapper = ({
                                 left: 0,
                                 width: '100%',
                                 height: '100%',
-                                background: `linear-gradient(to top, ${theme.palette.background.default}, transparent 100%, transparent 1px),linear-gradient(to right, ${theme.palette.background.default}, transparent 50%, transparent 1px),linear-gradient(to bottom, ${theme.palette.background.default}, transparent 50%, transparent 1px),linear-gradient(to left, ${theme.palette.background.default}, transparent 50%, transparent 1px)`,
+                                background: `linear-gradient(to top, ${theme.vars.palette.background.default}, transparent 100%, transparent 1px),linear-gradient(to right, ${theme.vars.palette.background.default}, transparent 50%, transparent 1px),linear-gradient(to bottom, ${theme.vars.palette.background.default}, transparent 50%, transparent 1px),linear-gradient(to left, ${theme.vars.palette.background.default}, transparent 50%, transparent 1px)`,
                                 ...(!IS_MANGA_PAGE_LITE_MODE && { backdropFilter: 'blur(4.5px) brightness(0.75)' }),
                             }),
                     }}

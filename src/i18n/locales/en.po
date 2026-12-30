@@ -25,7 +25,7 @@ msgstr "— State: {0}"
 msgid "{0, plural, one {# chapter} other {# chapters}}"
 msgstr "{0, plural, one {# chapter} other {# chapters}}"
 
-#. placeholder {0}: downloadSettings.autoDownloadNewChaptersLimit
+#. placeholder {0}: userSettings.autoDownloadNewChaptersLimit
 #: src/features/downloads/screens/DownloadSettings.tsx
 msgid "{0, plural, one {# Chapter} other {# Chapters}}"
 msgstr "{0, plural, one {# Chapter} other {# Chapters}}"
@@ -910,6 +910,10 @@ msgstr "Check for new cover and details when updating library"
 msgid "Check out"
 msgstr "Check out"
 
+#: src/base/AppInitializer.ts
+msgid "Checking for authentication…"
+msgstr "Checking for authentication…"
+
 #: src/features/app-updates/components/VersionInfo.tsx
 msgid "Checking for update"
 msgstr "Checking for update"
@@ -959,7 +963,8 @@ msgstr "Client"
 msgid "Client data"
 msgstr "Client data"
 
-#: src/base/components/feedback/SnackbarWithDescription.tsx
+#: src/base/components/downloads/DownloadStateIndicatorCircular.tsx
+#: src/base/components/texts/TextPreview.tsx
 #: src/features/migration/components/migration-entry/MigrationDestinationEntry.tsx
 msgid "Close"
 msgstr "Close"
@@ -1581,6 +1586,11 @@ msgstr "Download ahead ({count})"
 msgid "Download badges"
 msgstr "Download badges"
 
+#: src/base/components/downloads/DownloadStateIndicatorCircular.tsx
+#: src/features/downloads/components/DownloadQueueChapterCard.tsx
+msgid "Download failure — {mangaTitle}: {chapterTitle}"
+msgstr "Download failure — {mangaTitle}: {chapterTitle}"
+
 #: src/features/downloads/screens/DownloadSettings.tsx
 msgid "Download location"
 msgstr "Download location"
@@ -1722,10 +1732,14 @@ msgstr "Entry \"{id}\" not found"
 
 #: src/base/components/downloads/DownloadStateIndicatorCircular.tsx
 #: src/base/components/feedback/SnackbarWithDescription.tsx
-#: src/features/downloads/components/DownloadQueueChapterCard.tsx
 #: src/features/settings/Settings.constants.ts
 msgid "Error"
 msgstr "Error"
+
+#: src/base/components/downloads/DownloadStateIndicatorCircular.tsx
+#: src/features/downloads/components/DownloadQueueChapterCard.tsx
+msgid "Error: {errorMessage}"
+msgstr "Error: {errorMessage}"
 
 #: src/features/settings/Settings.constants.ts
 msgid "Every 12 hours"
@@ -2413,9 +2427,21 @@ msgstr "Links"
 msgid "List"
 msgstr "List"
 
+#: src/base/AppInitializer.ts
+msgid "Loading client settings…"
+msgstr "Loading client settings…"
+
+#: src/base/AppInitializer.ts
+msgid "Loading server settings…"
+msgstr "Loading server settings…"
+
 #: src/features/theme/components/ThemePreview.tsx
 msgid "Loading theme fonts…"
 msgstr "Loading theme fonts…"
+
+#: src/base/AppInitializer.ts
+msgid "Loading user settings…"
+msgstr "Loading user settings…"
 
 #: src/base/components/settings/SelectSetting.tsx
 msgid "Loading…"
@@ -3541,7 +3567,7 @@ msgid "Show less"
 msgstr "Show less"
 
 #: src/base/components/feedback/EmptyView.tsx
-#: src/base/components/feedback/SnackbarWithDescription.tsx
+#: src/base/components/texts/TextPreview.tsx
 #: src/features/global-search/screens/SearchAll.tsx
 #: src/features/migration/components/migration-entry/MigrationDestinationEntry.tsx
 #: src/features/tracker/components/cards/TrackerMangaCard.tsx
@@ -3930,6 +3956,10 @@ msgstr "The previous chapter has a different scanlator than the current one.\n"
 "Previous: {nextScanlator}\n"
 "Current: {currentScanlator}"
 
+#: src/base/Base.constants.ts
+msgid "The server is taking too long to respond. Please try again."
+msgstr "The server is taking too long to respond. Please try again."
+
 #: src/features/theme/components/CreateThemeDialog.tsx
 msgid "The theme name must be unique and has a limit of 16 characters"
 msgstr "The theme name must be unique and has a limit of 16 characters"
@@ -4072,6 +4102,14 @@ msgstr "Type"
 msgid "UI Login"
 msgstr "UI Login"
 
+#: src/base/AppInitializer.ts
+msgid "Unable to determine authentication"
+msgstr "Unable to determine authentication"
+
+#: src/base/AppInitializer.ts
+msgid "Unable to load client settings"
+msgstr "Unable to load client settings"
+
 #: src/features/backup/screens/Backup.tsx
 #: src/features/browse/extensions/Extensions.tsx
 #: src/features/browse/screens/BrowseSettings.tsx
@@ -4113,9 +4151,17 @@ msgstr "Unable to load data"
 msgid "Unable to load extension stores"
 msgstr "Unable to load extension stores"
 
+#: src/base/AppInitializer.ts
+msgid "Unable to load server settings"
+msgstr "Unable to load server settings"
+
 #: src/features/migration/screens/MigrationSelectDestinationSources.tsx
 msgid "Unable to load sources"
 msgstr "Unable to load sources"
+
+#: src/base/AppInitializer.ts
+msgid "Unable to load user settings"
+msgstr "Unable to load user settings"
 
 #: src/features/migration/MigrationManager.ts
 #: src/features/settings/screens/ServerSettings.tsx
@@ -4130,6 +4176,8 @@ msgstr "Uninstall"
 msgid "Uninstalling"
 msgstr "Uninstalling"
 
+#: src/base/components/downloads/DownloadStateIndicatorCircular.tsx
+#: src/features/downloads/components/DownloadQueueChapterCard.tsx
 #: src/features/manga/components/details/MangaDetails.tsx
 #: src/features/manga/Manga.constants.ts
 #: src/features/migration/components/migration-entry/MigrationEntryMetadataText.tsx
@@ -4250,6 +4298,10 @@ msgstr "Use the latest released version."
 #: src/features/settings/Settings.constants.ts
 msgid "Use the version that was delivered with the server release"
 msgstr "Use the version that was delivered with the server release"
+
+#: src/features/backup/Backup.constants.ts
+msgid "User settings"
+msgstr "User settings"
 
 #: src/base/components/modals/LoginDialog.tsx
 #: src/features/authentication/screens/LoginPage.tsx

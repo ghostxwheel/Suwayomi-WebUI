@@ -19,6 +19,7 @@ import type {
     ReaderPageSpreadState,
     ReaderResumeMode,
     ReaderStatePages,
+    RouteStateReader,
 } from '@/features/reader/Reader.types.ts';
 import { ReaderTransitionPageMode, ReadingDirection, ReadingMode } from '@/features/reader/Reader.types.ts';
 import { getDoublePageModePages } from '@/features/reader/viewer/pager/ReaderPager.utils.tsx';
@@ -32,7 +33,7 @@ import {
 import { createHandleReaderPageLoadError, createUpdateReaderPageLoadState } from '@/features/reader/Reader.utils.ts';
 import { useReaderConvertPagesForReadingMode } from '@/features/reader/viewer/hooks/useReaderConvertPagesForReadingMode.ts';
 import { ReaderTransitionPage } from '@/features/reader/viewer/components/ReaderTransitionPage.tsx';
-import { applyStyles } from '@/base/utils/ApplyStyles.ts';
+import { applyCSS, applyStyles } from '@/base/utils/ApplyStyles.ts';
 import { requestManager } from '@/lib/requests/RequestManager.ts';
 import { defaultPromiseErrorHandler } from '@/lib/DefaultPromiseErrorHandler.ts';
 import { useReaderSetPagesState } from '@/features/reader/viewer/hooks/useReaderSetPagesState.ts';
@@ -45,6 +46,8 @@ import type { ChapterIdInfo } from '@/features/chapter/Chapter.types.ts';
 import { READER_DEFAULT_PAGES_STATE } from '@/features/reader/stores/ReaderPagesStore.ts';
 
 import { getReaderChaptersStore, getReaderPagesStore } from '@/features/reader/stores/ReaderStore.ts';
+import { STABLE_EMPTY_OBJECT } from '@/base/Base.constants.ts';
+import { useLocation } from 'react-router-dom';
 
 const BaseReaderChapterViewer = ({
     currentPageIndex,
@@ -112,6 +115,8 @@ const BaseReaderChapterViewer = ({
     }) => {
     const { t } = useLingui();
     const { direction: themeDirection } = useTheme();
+
+    const locationState = useLocation<RouteStateReader>().state ?? STABLE_EMPTY_OBJECT;
 
     const [fetchPages, pagesResponse] = requestManager.useGetChapterPagesFetch(chapterId ?? -1);
 
@@ -257,6 +262,7 @@ const BaseReaderChapterViewer = ({
     useReaderSetPagesState(
         isCurrentChapter,
         pagesResponse,
+        locationState,
         resumeMode,
         lastPageRead,
         actualPages,
@@ -382,12 +388,6 @@ const BaseReaderChapterViewer = ({
                 height: 'fit-content',
                 margin: 'auto',
                 flexWrap: 'nowrap',
-                ...applyStyles(readingMode === ReadingMode.CONTINUOUS_HORIZONTAL, {
-                    minHeight,
-                }),
-                ...applyStyles(isContinuousVerticalReadingMode(readingMode), {
-                    minWidth,
-                }),
                 ...applyStyles(shouldHideChapter, {
                     maxWidth: 0,
                     maxHeight: 0,
@@ -407,6 +407,14 @@ const BaseReaderChapterViewer = ({
                     ...applyStyles(themeDirection === 'rtl', {
                         flexDirection: isLtrReadingDirection ? 'row-reverse' : 'row',
                     }),
+                }),
+            }}
+            style={{
+                ...applyCSS(readingMode === ReadingMode.CONTINUOUS_HORIZONTAL, {
+                    minHeight,
+                }),
+                ...applyCSS(isContinuousVerticalReadingMode(readingMode), {
+                    minWidth,
                 }),
             }}
         >

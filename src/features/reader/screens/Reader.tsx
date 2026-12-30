@@ -50,7 +50,6 @@ import { getPage } from '@/features/reader/overlay/progress-bar/ReaderProgressBa
 import { getOptionForDirection } from '@/features/theme/services/ThemeCreator.ts';
 import { READING_DIRECTION_TO_THEME_DIRECTION } from '@/features/reader/settings/ReaderSettings.constants.tsx';
 import { useTheme } from '@mui/material/styles';
-import { VIEWPORT_HEIGHT } from '@/base/utils/Viewport.ts';
 
 const BaseReader = ({
     setOverride,
@@ -206,8 +205,8 @@ const BaseReader = ({
                                 position: 'fixed',
                                 top: 0,
                                 left: 0,
-                                width: '100vw',
-                                height: VIEWPORT_HEIGHT,
+                                width: '100dvw',
+                                height: '100dvh',
                                 background: 'transparent',
                             }}
                         />
@@ -247,8 +246,8 @@ const BaseReader = ({
         return (
             <Box
                 sx={{
-                    height: VIEWPORT_HEIGHT,
-                    width: '100vw',
+                    height: '100dvh',
+                    width: '100dvw',
                     display: 'grid',
                     placeItems: 'center',
                 }}
@@ -272,17 +271,19 @@ const BaseReader = ({
                 position: 'relative',
                 display: 'flex',
                 flexDirection: 'column',
-                minWidth: `calc(100vw - ${readerNavBarWidth}px)`,
-                maxWidth: `calc(100vw - ${readerNavBarWidth}px)`,
-                width: `calc(100vw - ${readerNavBarWidth}px)`,
-                height: VIEWPORT_HEIGHT,
-                pt: safeAreaInset.top ? 'env(safe-area-inset-top)' : undefined,
-                pb: safeAreaInset.bottom ? 'env(safe-area-inset-bottom)' : undefined,
-                pr: safeAreaInset.right ? 'env(safe-area-inset-right)' : undefined,
-                pl: safeAreaInset.left ? 'env(safe-area-inset-left)' : undefined,
-                marginLeft: `${readerNavBarWidth}px`,
+                height: `100dvh`,
                 transition: `width 0.${theme.transitions.duration.shortest}s, margin-left 0.${theme.transitions.duration.shortest}s, background 1.${theme.transitions.duration.shortest}s`,
                 overflow: 'auto',
+            }}
+            style={{
+                minWidth: `calc(100dvw - ${readerNavBarWidth}px)`,
+                maxWidth: `calc(100dvw - ${readerNavBarWidth}px)`,
+                width: `calc(100dvw - ${readerNavBarWidth}px)`,
+                marginInlineStart: `${readerNavBarWidth}px`,
+                paddingTop: safeAreaInset.top ? 'env(safe-area-inset-top)' : undefined,
+                paddingBottom: safeAreaInset.bottom ? 'env(safe-area-inset-bottom)' : undefined,
+                paddingInlineEnd: safeAreaInset.right ? 'env(safe-area-inset-right)' : undefined,
+                paddingInlineStart: safeAreaInset.left ? 'env(safe-area-inset-left)' : undefined,
                 background: isContinuousReadingMode(readingMode.value)
                     ? primaryPageBackground
                     : `linear-gradient(to right, ${getOptionForDirection(primaryPageBackground, secondaryPageBackground, direction)} 0 50%, ${getOptionForDirection(secondaryPageBackground, primaryPageBackground, direction)} 50% 100%)`,

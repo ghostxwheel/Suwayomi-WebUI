@@ -15,8 +15,6 @@ import type { ChapterListFieldsFragment, DownloadTypeFieldsFragment } from '@/li
 import type { ChapterType } from '@/lib/graphql/generated/graphql-base.types.ts';
 import { DownloadState } from '@/lib/graphql/generated/graphql-base.types.ts';
 import { CHAPTER_LIST_FIELDS } from '@/lib/graphql/chapter/ChapterFragments.ts';
-import type { MangaIdInfo } from '@/features/manga/Manga.types.ts';
-
 import type { RouteStateReader } from '@/features/reader/Reader.types.ts';
 import { ReaderResumeMode } from '@/features/reader/Reader.types.ts';
 import { AppRoutes } from '@/base/AppRoute.constants.ts';
@@ -29,9 +27,12 @@ import {
 } from '@/features/chapter/Chapter.constants.ts';
 import type {
     ChapterAction,
+    ChapterActionOption,
+    ChapterActionOptions,
     ChapterBookmarkInfo,
     ChapterDownloadInfo,
     ChapterIdInfo,
+    ChapterMarkAsReadOptions,
     ChapterNumberInfo,
     ChapterReadInfo,
     ChapterReadProgressInfo,
@@ -195,7 +196,7 @@ export class Chapters {
             .filter((matchingChapters): matchingChapters is [ChapterA, ChapterB] => matchingChapters !== null);
     }
 
-    static async download(chapterIds: number[], disableConfirmation?: boolean): Promise<void> {
+    static async download(chapterIds: number[], { disableConfirmation }: ChapterActionOption = {}): Promise<void> {
         return Chapters.executeAction(
             'download',
             chapterIds.length,
@@ -204,7 +205,10 @@ export class Chapters {
         );
     }
 
-    static async cancelDownload(chapterIds: number[], disableConfirmation?: boolean): Promise<void> {
+    static async cancelDownload(
+        chapterIds: number[],
+        { disableConfirmation }: ChapterActionOption = {},
+    ): Promise<void> {
         return Chapters.executeAction(
             'download_cancel',
             chapterIds.length,
@@ -213,7 +217,7 @@ export class Chapters {
         );
     }
 
-    static async delete(chapterIds: number[], disableConfirmation?: boolean): Promise<void> {
+    static async delete(chapterIds: number[], { disableConfirmation }: ChapterActionOption = {}): Promise<void> {
         return Chapters.executeAction(
             'delete',
             chapterIds.length,
@@ -224,9 +228,11 @@ export class Chapters {
 
     static async markAsRead(
         chapters: (ChapterIdInfo & ChapterDownloadInfo & ChapterBookmarkInfo)[],
-        wasManuallyMarkedAsRead: boolean = false,
-        trackProgressMangaId?: MangaIdInfo['id'],
-        disableConfirmation?: boolean,
+        {
+            wasManuallyMarkedAsRead = false,
+            trackProgressMangaId,
+            disableConfirmation,
+        }: Omit<ChapterMarkAsReadOptions, 'chapters'>,
     ): Promise<void> {
         const { deleteChaptersManuallyMarkedRead, deleteChaptersWithBookmark, updateProgressManualMarkRead } =
             await getMetadataServerSettings();
@@ -249,7 +255,7 @@ export class Chapters {
         );
     }
 
-    static async markAsUnread(chapterIds: number[], disableConfirmation?: boolean): Promise<void> {
+    static async markAsUnread(chapterIds: number[], { disableConfirmation }: ChapterActionOption = {}): Promise<void> {
         return Chapters.executeAction(
             'mark_as_unread',
             chapterIds.length,
@@ -310,7 +316,6 @@ export class Chapters {
             Notifications.success(
                 /* lingui-extract-ignore */
                 i18n.t({ ...CHAPTER_ACTION_TO_TRANSLATION[action].success, values: { count: itemCount } }),
-                'success',
             );
         } catch (e) {
             Notifications.error(
@@ -325,21 +330,7 @@ export class Chapters {
     static async performAction<Action extends ChapterAction>(
         action: Action,
         chapterIds: number[],
-        {
-            wasManuallyMarkedAsRead,
-            trackProgressMangaId,
-            chapters,
-        }: Action extends 'mark_as_read'
-            ? {
-                  wasManuallyMarkedAsRead: boolean;
-                  trackProgressMangaId?: MangaIdInfo['id'];
-                  chapters: (ChapterIdInfo & ChapterDownloadInfo & ChapterBookmarkInfo & ChapterReadInfo)[];
-              }
-            : {
-                  wasManuallyMarkedAsRead?: never;
-                  trackProgressMangaId?: never;
-                  chapters?: never;
-              },
+        { wasManuallyMarkedAsRead, trackProgressMangaId, chapters }: ChapterActionOptions<Action>,
     ): Promise<void> {
         switch (action) {
             case 'download':
@@ -349,7 +340,10 @@ export class Chapters {
             case 'delete':
                 return Chapters.delete(chapterIds);
             case 'mark_as_read':
-                return Chapters.markAsRead(chapters!, wasManuallyMarkedAsRead!, trackProgressMangaId);
+                return Chapters.markAsRead(chapters!, {
+                    wasManuallyMarkedAsRead,
+                    trackProgressMangaId,
+                });
             case 'mark_as_unread':
                 return Chapters.markAsUnread(chapterIds);
             case 'bookmark':
@@ -470,6 +464,10 @@ export class Chapters {
         >;
     }
 
+    static hasUnrecognizedChapterNumber<Chapter extends ChapterNumberInfo>({ chapterNumber }: Chapter): boolean {
+        return chapterNumber === -1;
+    }
+
     static getMissingCount<Chapter extends ChapterNumberInfo>(chapters: Chapter[]): number {
         const sortedChapters = chapters.toSorted((a, b) => a.chapterNumber - b.chapterNumber);
 
@@ -488,7 +486,7 @@ export class Chapters {
             return 0;
         }
 
-        if (chapterA.chapterNumber === -1 || chapterB.chapterNumber === -1) {
+        if (Chapters.hasUnrecognizedChapterNumber(chapterA) || Chapters.hasUnrecognizedChapterNumber(chapterB)) {
             return 0;
         }
 
@@ -496,6 +494,30 @@ export class Chapters {
         const lowerChapterNumber = Math.min(chapterA.chapterNumber, chapterB.chapterNumber);
 
         return Math.max(0, Math.floor(higherChapterNumber) - Math.floor(lowerChapterNumber) - 1);
+    }
+
+    static getGapToPrevious<Chapter extends ChapterNumberInfo>(
+        index: number,
+        sortDesc: boolean,
+        chapters: Chapter[],
+        previousIndex?: number,
+    ): number {
+        const chapter = chapters[index];
+
+        if (chapter && Chapters.hasUnrecognizedChapterNumber(chapter)) {
+            return 0;
+        }
+
+        const chapterOffset = sortDesc ? 1 : -1;
+        const previousChapterIndex = (previousIndex ?? index) + chapterOffset;
+
+        const previousChapter = chapters[previousChapterIndex];
+
+        if (previousChapter && Chapters.hasUnrecognizedChapterNumber(previousChapter)) {
+            return Chapters.getGapToPrevious(index, sortDesc, chapters, previousChapterIndex);
+        }
+
+        return Chapters.getGap(chapter, previousChapter ?? { chapterNumber: 0 });
     }
 
     static getScanlators<Chapter extends ChapterScanlatorInfo>(chapters: Chapter[]): string[] {

@@ -398,14 +398,14 @@ function legacyCopyText(text) {
 
 // iOS 12: "100vh" is the viewport height WITHOUT the toolbars, i.e. taller than the visible area, so
 // every full-height layout (the reader above all) gets a small vertical page scroll. Publish the real
-// visible height as --viewport-height (see src/base/utils/Viewport.ts, which falls back to 100vh).
+// visible height as --viewport-height (replaces "100dvh" in the legacy chunks, see vite.config.ts).
 (function () {
     if (!IS_IOS_12) {
         return;
     }
     const root = document.documentElement;
     const update = () => {
-        const height = `${window.innerHeight  }px`;
+        const height = `${window.innerHeight}px`;
         if (root.style.getPropertyValue('--viewport-height') !== height) {
             root.style.setProperty('--viewport-height', height);
         }

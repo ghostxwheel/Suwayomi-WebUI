@@ -236,7 +236,7 @@ const MANGA_TAG_DESCRIPTORS_BY_MANGA_TYPE: Record<MangaType, MessageDescriptor[]
  */
 export const MANGA_TAGS_BY_MANGA_TYPE: Record<MangaType, string[]> = {
     [MangaType.MANGA]: ['Manga', 'מנגה', '만화', '漫画', 'مانجا', 'مانگا', 'Mangá', 'Манга', 'மங்கா-', 'Truyện Nhật'],
-    [MangaType.COMIC]: ['Còmic', 'Comic', 'BD', 'קומיקס', 'Komik', '코믹', 'Quadrinho', '美漫'],
+    [MangaType.COMIC]: ['Còmic', 'Comic', 'BD', 'קומיקס', 'Komik', 'Fumetto', '코믹', 'Quadrinho', '美漫'],
     [MangaType.WEBTOON]: [
         'Webtoon',
         'וובטון',
@@ -247,6 +247,7 @@ export const MANGA_TAGS_BY_MANGA_TYPE: Record<MangaType, string[]> = {
         'Long Strip',
         'Long strip',
         'רצועה ארוכה',
+        'Striscia lunga',
         '롱스트립',
         '条漫',
         'ويب تون (Webtoon)',
@@ -268,6 +269,7 @@ export const MANGA_TAGS_BY_MANGA_TYPE: Record<MangaType, string[]> = {
         'Long Strip',
         'Long strip',
         'רצועה ארוכה',
+        'Striscia lunga',
         '롱스트립',
         '条漫',
         'مانهوا',
@@ -287,6 +289,7 @@ export const MANGA_TAGS_BY_MANGA_TYPE: Record<MangaType, string[]> = {
         'Long Strip',
         'Long strip',
         'רצועה ארוכה',
+        'Striscia lunga',
         '롱스트립',
         '条漫',
         'مانها',
@@ -298,3 +301,7 @@ export const MANGA_TAGS_BY_MANGA_TYPE: Record<MangaType, string[]> = {
         '國漫',
     ],
 };
+
+export const I18N_PLURAL = 9999;
+
+export const ARTIST_AUTHOR_SEPARATOR_REGEX = /\s*[,|、]\s*/;

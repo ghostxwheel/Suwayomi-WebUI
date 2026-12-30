@@ -8,7 +8,7 @@
 
 import path from 'path';
 import { execSync } from 'child_process';
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, type Plugin, type Rolldown } from 'vite';
 import react from '@vitejs/plugin-react-swc';
 import legacy from '@vitejs/plugin-legacy';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -73,6 +73,42 @@ const adjustLegacyHtmlForSafari12 = (): Plugin => ({
             indexHtml.source = html
                 .replace(modernBrowserCheck, '<script type="module">if(import.meta.resolve){$1}</script>')
                 .replace(legacyPolyfillScript, '<script nomodule id="vite-legacy-polyfill"');
+        },
+    },
+});
+
+// Safari 12 doesn't know the dynamic viewport units (Safari 15.4+) and drops every declaration that uses them, thus, they
+// get replaced with the static units in the legacy chunks. "100dvh" uses the real visible height set by the legacy shims
+// ("--viewport-height", see src/legacy/ios12-shims.js), since "100vh" ignores the browser toolbars on iOS.
+// Fails the build if nothing got replaced, so this can't silently stop working.
+const replaceDynamicViewportUnitsInLegacyChunks = (): Plugin => ({
+    name: 'replace-dynamic-viewport-units-in-legacy-chunks',
+    apply: 'build',
+    enforce: 'post',
+    generateBundle: {
+        order: 'post',
+        handler(_, bundle) {
+            const legacyChunks = Object.values(bundle).filter(
+                (output) => output.type === 'chunk' && output.fileName.includes('-legacy-'),
+            ) as Rolldown.OutputChunk[];
+            // the modern and legacy chunks are generated as separate outputs
+            if (!legacyChunks.length) {
+                return;
+            }
+
+            let didReplace = false;
+            legacyChunks.forEach((chunk) => {
+                const code = chunk.code
+                    .replaceAll(/\b100dvh\b/g, 'var(--viewport-height, 100vh)')
+                    // the number is not part of the string for units after a template literal expression
+                    .replaceAll(/(?<=[\d"'`}])dv([hw])\b/g, 'v$1');
+                didReplace ||= code !== chunk.code;
+                Object.assign(chunk, { code });
+            });
+
+            if (!didReplace) {
+                this.error('no dynamic viewport units found in the legacy chunks');
+            }
         },
     },
 });
@@ -282,5 +318,6 @@ export default defineConfig(({ command }) => ({
             },
         },
         adjustLegacyHtmlForSafari12(),
+        replaceDynamicViewportUnitsInLegacyChunks(),
     ],
 }));

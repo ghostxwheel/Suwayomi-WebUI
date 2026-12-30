@@ -314,8 +314,8 @@ export const useReaderInfiniteScrollUpdateChapter = (
             d(5).seconds.inWholeMilliseconds,
             isInitialChapterRender,
         );
+
         return () => {
-            // otherwise, a pending delayed "addEventListener" still adds a listener that never gets removed
             clearTimeout(eventListenerTimeoutRef.current);
             scrollElement.removeEventListener('scroll', onScroll);
         };

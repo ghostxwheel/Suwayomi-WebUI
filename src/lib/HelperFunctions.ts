@@ -10,6 +10,7 @@ import { CombinedGraphQLErrors } from '@apollo/client';
 import type { ReactNode } from 'react';
 import { Notifications } from '@/base/notification/Notifications.ts';
 import { t } from '@lingui/core/macro';
+import { REQUEST_TIMEOUT_ERROR } from '@/base/Base.constants.ts';
 
 export const jsonSaveParse = <T = any>(...args: Parameters<typeof JSON.parse>): T | null => {
     try {
@@ -17,6 +18,14 @@ export const jsonSaveParse = <T = any>(...args: Parameters<typeof JSON.parse>): 
     } catch (e) {
         return null;
     }
+};
+
+export const extractSignalAbortReason = (signal: AbortSignal | undefined): string | undefined => {
+    if (signal?.reason?.name === 'TimeoutError') {
+        return t(REQUEST_TIMEOUT_ERROR);
+    }
+
+    return signal?.reason;
 };
 
 export const getErrorMessage = (error: unknown): string => {
@@ -130,4 +139,14 @@ export const getRenderedText = (el: HTMLElement, cssText: string) => {
     clone.remove();
 
     return text;
+};
+
+const sessionId = Math.random().toString(36).slice(2, 10);
+let counter = 0;
+export const getUniqueId = (): string => {
+    if (typeof crypto.randomUUID === 'function') {
+        return crypto.randomUUID().toString();
+    }
+
+    return [Date.now().toString(36), sessionId, (counter++).toString(36)].join('-');
 };

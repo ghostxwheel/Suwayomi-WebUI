@@ -14,6 +14,7 @@ import { SubpathUtil } from '@/lib/utils/SubpathUtil.ts';
 import { ControlledPromise } from '@/lib/ControlledPromise.ts';
 import { d } from 'koration';
 import dayjs from 'dayjs';
+import { REQUEST_TIMEOUT, REQUEST_TIMEOUT_ERROR } from '@/base/Base.constants.ts';
 
 interface QueuedRequest {
     execute: () => void;
@@ -28,6 +29,10 @@ interface RateLimitInfo {
 
 export abstract class BaseClient<Client, ClientConfig, Fetcher> {
     private static readonly RATE_LIMIT_STORAGE_KEY = 'RATE_LIMIT_STATE';
+
+    static readonly TIMEOUT = REQUEST_TIMEOUT;
+
+    static readonly TIMEOUT_ERROR = REQUEST_TIMEOUT_ERROR;
 
     static readonly BASE_URL_KEY = 'serverBaseURL';
 
@@ -116,8 +121,7 @@ export abstract class BaseClient<Client, ClientConfig, Fetcher> {
 
         const serverBaseURL = AppStorage.local.getItemParsed(BaseClient.BASE_URL_KEY, defaultUrl);
 
-        // Apply subpath configuration to the base URL
-        return SubpathUtil.getApiBaseUrl(serverBaseURL);
+        return SubpathUtil.maybeAddAsSuffix(serverBaseURL);
     }
 
     public getBaseUrl(): string {

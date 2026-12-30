@@ -9,8 +9,9 @@
 import type { BoxProps } from '@mui/material/Box';
 import Box from '@mui/material/Box';
 import type { IReaderSettings } from '@/features/reader/Reader.types.ts';
-import { applyStyles } from '@/base/utils/ApplyStyles.ts';
+import { applyCSS, applyStyles } from '@/base/utils/ApplyStyles.ts';
 import { getProgressBarPositionInfo } from '@/features/reader/overlay/progress-bar/ReaderProgressBar.utils.tsx';
+import { memo } from 'react';
 import { MUIUtil } from '@/lib/mui/MUI.util.ts';
 
 type ProgressBarHighlightReadPagesProps = Pick<IReaderSettings, 'progressBarPosition'> & {
@@ -18,33 +19,24 @@ type ProgressBarHighlightReadPagesProps = Pick<IReaderSettings, 'progressBarPosi
     pagesLength: number;
 };
 
-/**
- * The read-pages size changes with every page and is passed as inline style, an `sx`/styled value would create a new
- * css rule for every page index/page count combination that never gets removed again (each insertion causes a full
- * style recalculation, which adds up over a long reading session)
- */
-export const ProgressBarHighlightReadPages = ({
-    currentPagesIndex,
-    pagesLength,
-    progressBarPosition,
-    style,
-    ...boxProps
-}: BoxProps & ProgressBarHighlightReadPagesProps) => {
-    const { isHorizontal, isVertical } = getProgressBarPositionInfo(progressBarPosition);
-    const size = `${((currentPagesIndex + 1) / pagesLength) * 100}%`;
-
-    return (
+export const ProgressBarHighlightReadPages = memo(
+    ({
+        currentPagesIndex,
+        pagesLength,
+        progressBarPosition,
+        ...boxProps
+    }: BoxProps & ProgressBarHighlightReadPagesProps) => (
         <Box
             {...boxProps}
             sx={MUIUtil.mergeSx(
                 {
                     position: 'absolute',
                     pointerEvents: 'none',
-                    ...applyStyles(isHorizontal, {
+                    ...applyStyles(getProgressBarPositionInfo(progressBarPosition).isHorizontal, {
                         left: 0,
                         height: '100%',
                     }),
-                    ...applyStyles(isVertical, {
+                    ...applyStyles(getProgressBarPositionInfo(progressBarPosition).isVertical, {
                         top: 0,
                         width: '100%',
                     }),
@@ -52,10 +44,14 @@ export const ProgressBarHighlightReadPages = ({
                 boxProps.sx,
             )}
             style={{
-                ...(isHorizontal && { width: size }),
-                ...(isVertical && { height: size }),
-                ...style,
+                ...applyCSS(getProgressBarPositionInfo(progressBarPosition).isHorizontal, {
+                    width: `${((currentPagesIndex + 1) / pagesLength) * 100}%`,
+                }),
+                ...applyCSS(getProgressBarPositionInfo(progressBarPosition).isVertical, {
+                    height: `${((currentPagesIndex + 1) / pagesLength) * 100}%`,
+                }),
+                ...boxProps.style,
             }}
         />
-    );
-};
+    ),
+);

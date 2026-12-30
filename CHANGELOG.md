@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- (**Downloads**) Show chapter download error
 - (**Library**) Add setting to notify about new chapters of library entries
 - (**Manga**) Show the reading progress of partially read chapters in the chapter list and reading history
 - (**Settings**) Add `databaseSchema`, `hikariMaxPoolSize` settings
@@ -15,19 +16,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- (**Global**) Abort normal requests after 20s, backup file requests after 10m and image requests after 90s
 - (**Global**) Force the navigation bar to be collapsed on smaller devices
 - (**Global/Manga/Chapter**) Show app context menu on the first right click and the native context menu on the second right click
 - (**Manga**) Show the `Default` category in the category selection dialog
 - (**Migration**) Use the bulk migration flow for single entry migrations
 - (**Settings**) Show settings as "two-pane layout" on large screens
+- (**Reader**) Resume chapters based on their last read page in case the chapter got opened directly via it's url and not from within the app
+- (**Reader**) Always resume chapters based on the current position when refreshing the app from within the reader
 
 ### Fixed
 
 - (**Source**) Fix potential white screen when opening the language/source filter in the browse source page
 - (**Source**) Fix crash when selecting a saved search with filters that was saved before r3518
 - (**Manga**) Fix incorrect markdown parsing of descriptions (e.g., \~text\~ being shown as ~~text~~)
+- (**Manga**) Fix missing chapter detection across invalid chapter numbers in the chapter list
 - (**Reader**) Fix entering fullscreen when opening the reader from the library continue read button
 - (**Reader**) Fix reader trying to open/opening the previous/next chapter randomly when first opening the reader or changing the page via the progress bar with a continuous vertical reading mode and original image scale type
+- (**PWA**) Fix PWA on iOS 27
+    - Get rid of the status bar background color fade effect
+    - Prevent the top content of dialogs from being hidden by the ios status bar
+- (**Settings/Tracker**) Fix oauth login while using a subpath
+- (**Library**) Fix manga sort order not updating after manga data changed (e.g. sort by unread chapters and the unread count of a manga changes)
 
 ## [20260929.01] (r3518) - 2026-09-29
 

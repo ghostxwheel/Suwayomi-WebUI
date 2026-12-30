@@ -8,9 +8,9 @@
 
 import type { OptionsObject, SnackbarKey } from 'notistack';
 import { enqueueSnackbar } from 'notistack';
-import { AppSession } from '@/base/AppSession.ts';
 import { DeviceNotifications } from '@/lib/DeviceNotifications.ts';
 import { defaultPromiseErrorHandler } from '@/lib/DefaultPromiseErrorHandler.ts';
+import { getUniqueId } from '@/lib/HelperFunctions.ts';
 
 type Variant = OptionsObject['variant'];
 type Options = {
@@ -23,24 +23,17 @@ type Options = {
 type OptionsUtil = Omit<Options, 'variant'>;
 
 export class Notifications {
-    private static COUNTER = 0;
-
-    private static getId(): number {
-        Notifications.COUNTER = (Notifications.COUNTER + 1) % Number.MAX_SAFE_INTEGER;
-
-        return Notifications.COUNTER;
-    }
-
     static show(message: string, description?: string): SnackbarKey;
     static show(message: string, options?: Options): SnackbarKey;
     static show(message: string, description?: string, options?: Options): SnackbarKey;
     static show(message: string, optionsOrDescription?: string | Options, optionsOrUndefined?: Options): SnackbarKey {
         const options = typeof optionsOrDescription === 'object' ? optionsOrDescription : (optionsOrUndefined ?? {});
-        const description = typeof options === 'string' ? options : undefined;
+        const description = typeof optionsOrDescription === 'string' ? optionsOrDescription : undefined;
 
-        const id = options.id ?? Notifications.getId();
+        const id = options.id ?? getUniqueId();
 
-        if (AppSession.isActivelyUsed()) {
+        const isActivelyUsed = document.visibilityState === 'visible' && document.hasFocus();
+        if (isActivelyUsed) {
             return enqueueSnackbar(message, {
                 key: id,
                 variant: options.variant ?? 'info',
